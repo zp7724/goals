@@ -1,0 +1,21 @@
+name: Monthly report and backup
+on:
+  schedule: [{ cron: '30 2 1 * *' }]
+  workflow_dispatch:
+    inputs: { month: { description: 'Month to build, YYYY-MM (blank = last month)', required: false } }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --omit=dev
+      - run: node scripts/monthly.mjs
+        env:
+          MONTH: ${{ inputs.month }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
